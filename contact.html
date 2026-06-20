@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contáctanos — MSYSTEMS SERVICES</title>
+    <link rel="icon" type="image/png" href="assets/logo-removebg-preview.png">
+    <link rel="stylesheet" href="style.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- AOS ANIMATIONS -->
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+
+<body>
+
+    <!-- PARTICLES -->
+    <div id="particles-js"></div>
+
+    <!-- NAVBAR -->
+
+    <header class="navbar">
+
+        <!-- LOGO -->
+
+        <div class="logo">
+
+            <img src="assets/logo-removebg-preview.png" alt="MSYSTEMS">
+
+            <h2>MSYSTEMS SERVICES</h2>
+
+        </div>
+
+        <!-- MENU -->
+
+        <ul class="nav-links">
+
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="about.html">Quiénes Somos</a></li>
+            <li><a href="index.html#services">Servicios</a></li>
+            <li><a href="soluciones.html">Soluciones</a></li>
+            <li class="nav-cta-mobile"><a href="contact.html" class="btn-primary">Contáctanos</a></li>
+
+        </ul>
+
+        <div class="nav-actions">
+            <input type="text" placeholder="Buscar..." />
+            <a href="contact.html" class="btn-primary">Contáctanos</a>
+        </div>
+
+
+        <!-- MENU HAMBURGUESA -->
+
+        <div class="menu-toggle">
+
+            <i class="fas fa-bars"></i>
+
+        </div>
+
+    </header>
+
+
+    <!-- CONTACTO -->
+
+    <main class="contact-section">
+
+        <!-- ENCABEZADO -->
+
+        <div class="contact-hero" data-aos="fade-up">
+            <span class="tag">Contacto</span>
+            <h1>Hablemos de tu próximo proyecto</h1>
+            <p>
+                ¿Tienes una idea, un requerimiento o necesitas soporte? Escríbenos y un especialista
+                de MSYSTEMS SERVICES te responderá lo antes posible.
+            </p>
+        </div>
+
+        <!-- GRID: FORMULARIO + INFO -->
+
+        <div class="contact-grid">
+
+            <!-- FORMULARIO -->
+
+            <div class="contact-card" data-aos="fade-right">
+
+                <h2><i class="fas fa-paper-plane"></i> Envíanos un mensaje</h2>
+                <p class="contact-card-sub">Completa el formulario y nos pondremos en contacto contigo.</p>
+
+                <form id="contactForm" class="contact-form" novalidate>
+
+                    <!-- ANTI-SPAM (honeypot, no tocar) -->
+                    <input type="text" name="_honey" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+                    <div class="form-group">
+                        <label for="nombre">Nombre completo</label>
+                        <div class="input-wrap">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="nombre" name="nombre" placeholder="Ej: Juan Pérez" required>
+                        </div>
+                        <span class="field-error" data-for="nombre"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Correo electrónico</label>
+                        <div class="input-wrap">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="email" name="email" placeholder="tucorreo@ejemplo.com" required>
+                        </div>
+                        <span class="field-error" data-for="email"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="telefono">Teléfono / WhatsApp</label>
+                        <div class="input-wrap">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" id="telefono" name="telefono" placeholder="+57 300 000 0000" required>
+                        </div>
+                        <span class="field-error" data-for="telefono"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mensaje">Mensaje</label>
+                        <div class="input-wrap textarea-wrap">
+                            <i class="fas fa-comment-dots"></i>
+                            <textarea id="mensaje" name="mensaje" rows="5"
+                                placeholder="Cuéntanos en qué podemos ayudarte..." required></textarea>
+                        </div>
+                        <span class="field-error" data-for="mensaje"></span>
+                    </div>
+
+                    <button type="submit" class="form-submit btn-primary">
+                        <span class="btn-label">Enviar mensaje</span>
+                        <i class="fas fa-paper-plane"></i>
+                        <span class="btn-spinner" aria-hidden="true"></span>
+                    </button>
+
+                    <div class="form-feedback" id="formFeedback" role="status" aria-live="polite"></div>
+
+                </form>
+
+                <!-- ESTADO DE ÉXITO (oculto hasta enviar) -->
+                <div class="form-success" id="formSuccess" hidden>
+                    <div class="check"><i class="fas fa-check"></i></div>
+                    <h3>¡Mensaje enviado!</h3>
+                    <p>Gracias por escribirnos. Un especialista de MSYSTEMS SERVICES te contactará muy pronto.</p>
+                    <button type="button" class="btn-secondary" id="sendAnother">Enviar otro mensaje</button>
+                </div>
+
+            </div>
+
+            <!-- INFORMACIÓN -->
+
+            <aside class="contact-info" data-aos="fade-left">
+
+                <div class="info-card">
+                    <div class="info-icon"><i class="fas fa-headset"></i></div>
+                    <div>
+                        <h4>Modalidad de Servicio</h4>
+                        <p>Soporte remoto y presencial según requerimiento.</p>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon"><i class="fas fa-location-dot"></i></div>
+                    <div>
+                        <h4>Dirección</h4>
+                        <p>Calle 31D Sur # 19 - 22<br>Barrio Quiroga · Bogotá, Colombia</p>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon"><i class="fas fa-envelope"></i></div>
+                    <div>
+                        <h4>Correo</h4>
+                        <a href="mailto:contacmsystemsservices@gmail.com">contacmsystemsservices@gmail.com</a>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon"><i class="fab fa-whatsapp"></i></div>
+                    <div>
+                        <h4>WhatsApp</h4>
+                        <a href="https://wa.me/573226859810" target="_blank" rel="noopener noreferrer">+57 322 685 9810</a>
+                    </div>
+                </div>
+
+                <!-- MAPA: llena el espacio de la columna -->
+                <div class="contact-map" data-aos="fade-up">
+                    <div class="map-frame">
+                        <iframe
+                            title="Ubicación MSYSTEMS SERVICES - Calle 31D Sur # 19-22, Quiroga, Bogotá"
+                            src="https://maps.google.com/maps?q=Calle%2031D%20Sur%20%2319-22%2C%20Quiroga%2C%20Bogot%C3%A1%2C%20Colombia&z=16&output=embed"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            allowfullscreen></iframe>
+                    </div>
+                    <a class="btn-primary map-open"
+                        href="https://www.google.com/maps/search/?api=1&query=Calle%2031D%20Sur%20%2319-22%2C%20Quiroga%2C%20Bogot%C3%A1%2C%20Colombia"
+                        target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-diamond-turn-right"></i> Abrir en Google Maps
+                    </a>
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <div class="footer-container">
+
+            <!-- LEFT -->
+
+            <div class="footer-about">
+
+                <div class="footer-logo">
+
+                    <!-- LOGO -->
+
+                    <h2>MSYSTEMS SERVICES</h2>
+
+                </div>
+
+                <p>
+                    Soluciones tecnológicas innovadoras para impulsar
+                    el futuro de tu empresa.
+                </p>
+
+                <div class="social-icons">
+
+                    <a href="https://www.facebook.com/share/1Am2HKusUL/">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+
+                    <a href="https://www.instagram.com/contacmsystemsservices?igsh=OGluZW4xbWZycnFj">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+
+                    <a href="">
+                        <i class="fab fa-linkedin-in"></i>
+                    </a>
+
+                    <a href="https://x.com/Msystemservices">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- LINKS -->
+
+            <div class="footer-links">
+
+                <h3>Enlaces Rápidos</h3>
+
+                <a href="index.html">Inicio</a>
+                <a href="about.html">Quiénes Somos</a>
+                <a href="index.html#services">Servicios</a>
+                <a href="soluciones.html">Soluciones Tecnológicas</a>
+                <a href="contact.html">Contáctanos</a>
+
+            </div>
+
+            <!-- SERVICES -->
+
+            <div class="footer-links">
+
+                <h3>Servicios</h3>
+
+                <a href="#">Soporte Técnico</a>
+                <a href="#">Infraestructura TI</a>
+                <a href="#">Seguridad Informática</a>
+                <a href="#">Desarrollo Web</a>
+                <a href="#">CCTV</a>
+                <a href="#">Consultoría</a>
+
+            </div>
+
+        </div>
+
+        <!-- BOTTOM -->
+
+        <div class="footer-bottom">
+
+            <p>
+                © 2026 MSYSTEMS SERVICES. Todos los derechos reservados.
+            </p>
+            <p>Version 2.0</p>
+
+            <div class="footer-policies">
+
+                <a href="#">Política de Privacidad</a>
+
+                <a href="#">Términos de Servicio</a>
+
+                <a href="#">Cookies</a>
+
+            </div>
+
+        </div>
+
+    </footer>
+    <!-- PARTICLES -->
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+
+    <!-- AOS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script src="script.js"></script>
+
+    <div class="floating-chat">
+
+        <div class="chat-tooltip">
+
+            <strong>¿Necesitas ayuda?</strong>
+            <span>Chatea con nosotros</span>
+
+        </div>
+
+        <a href="https://wa.me/+573226859810" class="chat-button" target="_blank" rel="noopener noreferrer">
+
+            <i class="fab fa-whatsapp"></i>
+
+        </a>
+
+    </div>
+
+</body>
+
+</html>
