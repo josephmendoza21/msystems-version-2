@@ -537,13 +537,13 @@ if (filterChips.length) {
     if (!dragging) return;
     if (!dragMoved && Math.abs(e.clientX - startX) > 8) {
       dragMoved = true;
-      try { viewport.setPointerCapture(pid); captured = true; } catch (_) {}
+      try { viewport.setPointerCapture(pid); captured = true; } catch (_) { }
     }
   });
   function endDrag(e) {
     if (!dragging) return;
     dragging = false;
-    if (captured) { try { viewport.releasePointerCapture(pid); } catch (_) {} captured = false; }
+    if (captured) { try { viewport.releasePointerCapture(pid); } catch (_) { } captured = false; }
     const dx = e.clientX - startX;
     if (dx <= -50) next();
     else if (dx >= 50) prev();
@@ -580,252 +580,316 @@ if (filterChips.length) {
 // ============================================================
 (function () {
   function initProjectModal() {
-  const modal = document.querySelector("[data-ms-modal]");
-  if (!modal) return;
+    const modal = document.querySelector("[data-ms-modal]");
+    if (!modal) return;
 
-  const panel    = modal.querySelector(".ms-modal-panel");
-  const gTrack   = modal.querySelector("[data-ms-gtrack]");
-  const gDots    = modal.querySelector("[data-ms-gdots]");
-  const gCounter = modal.querySelector("[data-ms-gcounter]");
-  const gPrev    = modal.querySelector(".ms-modal-gprev");
-  const gNext    = modal.querySelector(".ms-modal-gnext");
+    const panel = modal.querySelector(".ms-modal-panel");
+    const gTrack = modal.querySelector("[data-ms-gtrack]");
+    const gDots = modal.querySelector("[data-ms-gdots]");
+    const gCounter = modal.querySelector("[data-ms-gcounter]");
+    const gPrev = modal.querySelector(".ms-modal-gprev");
+    const gNext = modal.querySelector(".ms-modal-gnext");
 
-  const elCat    = modal.querySelector("[data-ms-category]");
-  const elClient = modal.querySelector("[data-ms-client]");
-  const elDate   = modal.querySelector("[data-ms-date]");
-  const elUrl    = modal.querySelector("[data-ms-url]");
-  const urlRow   = modal.querySelector("[data-ms-urlrow]");
-  const elTitle  = modal.querySelector("[data-ms-title]");
-  const elDesc   = modal.querySelector("[data-ms-desc]");
-  const cta      = modal.querySelector("[data-ms-cta]");
-  const closers  = modal.querySelectorAll("[data-ms-close]");
-  const projBar  = modal.querySelector("[data-ms-projects]");
-  const ptabs    = modal.querySelector("[data-ms-ptabs]");
+    const elCat = modal.querySelector("[data-ms-category]");
+    const elClient = modal.querySelector("[data-ms-client]");
+    const elDate = modal.querySelector("[data-ms-date]");
+    const elUrl = modal.querySelector("[data-ms-url]");
+    const urlRow = modal.querySelector("[data-ms-urlrow]");
+    const elTitle = modal.querySelector("[data-ms-title]");
+    const elDesc = modal.querySelector("[data-ms-desc]");
+    const cta = modal.querySelector("[data-ms-cta]");
+    const closers = modal.querySelectorAll("[data-ms-close]");
+    const projBar = modal.querySelector("[data-ms-projects]");
+    const ptabs = modal.querySelector("[data-ms-ptabs]");
 
-  let gi = 0, gN = 0, lastFocus = null, historyPushed = false;
-  let projects = [], pi = 0, category = "";
+    let gi = 0, gN = 0, lastFocus = null, historyPushed = false;
+    let projects = [], pi = 0, category = "";
 
-  // Imagen de respaldo (en línea) por si una imagen de galería no carga: evita el ícono de "imagen rota".
-  const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 300'>" +
-    "<rect width='480' height='300' fill='#0a1734'/>" +
-    "<g fill='none' stroke='#3f6bb0' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'>" +
-    "<rect x='188' y='104' width='104' height='80' rx='8'/><circle cx='214' cy='136' r='10'/>" +
-    "<path d='M194 182l30-28 18 16 24-24 22 26'/></g>" +
-    "<text x='240' y='224' fill='#6f8bbf' font-family='Inter,sans-serif' font-size='17' text-anchor='middle'>Imagen no disponible</text></svg>"
-  );
+    // Imagen de respaldo (en línea) por si una imagen de galería no carga: evita el ícono de "imagen rota".
+    const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 300'>" +
+      "<rect width='480' height='300' fill='#0a1734'/>" +
+      "<g fill='none' stroke='#3f6bb0' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'>" +
+      "<rect x='188' y='104' width='104' height='80' rx='8'/><circle cx='214' cy='136' r='10'/>" +
+      "<path d='M194 182l30-28 18 16 24-24 22 26'/></g>" +
+      "<text x='240' y='224' fill='#6f8bbf' font-family='Inter,sans-serif' font-size='17' text-anchor='middle'>Imagen no disponible</text></svg>"
+    );
 
-  // ---- Galería interna ----
-  function buildGallery(images) {
-    gTrack.innerHTML = "";
-    gDots.innerHTML = "";
-    gN = images.length;
-    gi = 0;
+    // ---- Galería interna ----
+    function buildGallery(images) {
+      gTrack.innerHTML = "";
+      gDots.innerHTML = "";
+      gN = images.length;
+      gi = 0;
 
-    images.forEach((src, i) => {
-      const slide = document.createElement("div");
-      slide.className = "ms-modal-gslide";
-      const img = document.createElement("img");
-      img.alt = "Vista " + (i + 1);
-      img.loading = "lazy";
-      img.addEventListener("error", function onErr() { img.removeEventListener("error", onErr); img.src = FALLBACK_IMG; });
-      img.src = src;
-      slide.appendChild(img);
-      gTrack.appendChild(slide);
+      images.forEach((src, i) => {
 
-      const dot = document.createElement("button");
-      dot.type = "button";
-      dot.className = "ms-modal-gdot";
-      dot.setAttribute("aria-label", "Imagen " + (i + 1));
-      dot.addEventListener("click", () => gGo(i));
-      gDots.appendChild(dot);
+        const slide = document.createElement("div");
+        slide.className = "ms-modal-gslide";
+
+        // Obtener la extensión del archivo
+        const ext = src.split(".").pop().toLowerCase();
+
+        // ==========================
+        // Si es un video
+        // ==========================
+        if (["mp4", "webm", "ogg"].includes(ext)) {
+
+          const video = document.createElement("video");
+          video.src = src;
+          video.controls = true;
+          video.loop = false;
+          video.muted = true;
+          video.playsInline = true;
+          video.preload = "metadata";
+
+          slide.appendChild(video);
+
+        }
+        // ==========================
+        // Si es una imagen
+        // ==========================
+        else {
+
+          const img = document.createElement("img");
+          img.alt = "Vista " + (i + 1);
+          img.loading = "lazy";
+
+          img.addEventListener("error", function onErr() {
+            img.removeEventListener("error", onErr);
+            img.src = FALLBACK_IMG;
+          });
+
+          img.src = src;
+
+          slide.appendChild(img);
+        }
+
+        gTrack.appendChild(slide);
+
+        // Crear indicador
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "ms-modal-gdot";
+        dot.setAttribute("aria-label", "Elemento " + (i + 1));
+        dot.addEventListener("click", () => gGo(i));
+        gDots.appendChild(dot);
+
+      });
+
+      const multi = gN > 1;
+      gPrev.style.display = multi ? "" : "none";
+      gNext.style.display = multi ? "" : "none";
+      gDots.style.display = multi ? "" : "none";
+
+      gLayout();
+    }
+
+    function gLayout() {
+
+      gTrack.style.transform = "translateX(" + (-gi * 100) + "%)";
+
+      Array.from(gDots.children).forEach((d, i) =>
+        d.classList.toggle("is-active", i === gi)
+      );
+
+      // Pausar todos los videos
+      document.querySelectorAll(".ms-modal-gslide video").forEach(v => {
+        v.pause();
+      });
+
+      // Reproducir el video de la diapositiva activa
+      const activeSlide = gTrack.children[gi];
+      if (activeSlide) {
+        const video = activeSlide.querySelector("video");
+        if (video) {
+          video.play().catch(() => { });
+        }
+      }
+
+      if (gCounter) {
+        gCounter.textContent = (gi + 1) + " / " + gN;
+      }
+    }
+
+    function gGo(i) {
+      if (!gN) return;
+      gi = ((i % gN) + gN) % gN;
+      gLayout();
+    }
+
+    // Avanzar/retroceder imágenes; al pasar el límite, cambia de proyecto (si hay varios).
+    function imgNext() {
+      if (gN && gi < gN - 1) gGo(gi + 1);
+      else if (projects.length > 1) goProject(pi + 1, "first");
+      else gGo(gi + 1);
+    }
+    function imgPrev() {
+      if (gi > 0) gGo(gi - 1);
+      else if (projects.length > 1) goProject(pi - 1, "last");
+      else gGo(gi - 1);
+    }
+    if (gPrev) gPrev.addEventListener("click", imgPrev);
+    if (gNext) gNext.addEventListener("click", imgNext);
+
+    // ---- Proyectos (varios por tarjeta) ----
+    function readProjects(card) {
+      category = card.dataset.category || ((card.querySelector(".ms-carousel-name") || {}).textContent || "");
+      const tpl = card.querySelector("template.ms-projects") || card.querySelector(".ms-projects");
+      let list = [];
+      if (tpl) {
+        const root = tpl.content ? tpl.content : tpl;
+        list = Array.from(root.querySelectorAll(".ms-project")).map((n) => ({
+          title: n.dataset.title || "",
+          client: n.dataset.client || "",
+          date: n.dataset.date || "",
+          url: n.dataset.url || "#",
+          desc: n.dataset.desc || "",
+          images: (n.dataset.images || "").split(",").map((s) => s.trim()).filter(Boolean)
+        }));
+      }
+      if (!list.length) {
+        // compatibilidad: un proyecto desde data-* planos de la tarjeta
+        const d = card.dataset;
+        const imgs = (d.gallery || "").split(",").map((s) => s.trim()).filter(Boolean);
+        list = [{ title: d.title || "", client: d.client || "", date: d.date || "", url: d.url || "#", desc: d.desc || "", images: imgs }];
+      }
+      // si un proyecto no trae imágenes, usa la portada de la tarjeta como respaldo
+      const coverEl = card.querySelector(".ms-carousel-img");
+      const cover = coverEl ? coverEl.getAttribute("src") : "";
+      list.forEach((p) => { if (!p.images.length && cover) p.images = [cover]; });
+      return list;
+    }
+
+    function buildProjectTabs() {
+      if (!ptabs) return;
+      ptabs.innerHTML = "";
+      projects.forEach((p, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ms-modal-ptab";
+        b.setAttribute("role", "tab");
+        const label = p.title || ("Proyecto " + (idx + 1));
+        b.title = label;
+        b.textContent = label;
+        b.addEventListener("click", () => { if (idx !== pi) goProject(idx, "first"); });
+        ptabs.appendChild(b);
+      });
+      if (projBar) projBar.hidden = projects.length < 2; // barra visible solo con 2+ proyectos
+    }
+
+    function renderProject(startImage) {
+      const p = projects[pi] || {};
+      elCat.textContent = category || "";
+      elClient.textContent = p.client || "";
+      elDate.textContent = p.date || "";
+      elTitle.textContent = p.title || "";
+      elDesc.textContent = p.desc || "";
+
+      const url = (p.url && p.url !== "#") ? p.url : "";
+      if (url) {
+        elUrl.textContent = url; elUrl.href = url;
+        cta.href = url; cta.hidden = false; urlRow.hidden = false;
+      } else {
+        cta.hidden = true; urlRow.hidden = true; elUrl.removeAttribute("href"); elUrl.textContent = "";
+      }
+
+      buildGallery(p.images || []);              // reinicia gi=0 y gN
+      if (startImage === "last" && gN) gGo(gN - 1);
+
+      if (ptabs) {
+        Array.from(ptabs.children).forEach((t, idx) => t.classList.toggle("is-active", idx === pi));
+        const tab = ptabs.children[pi];
+        if (tab) ptabs.scrollLeft = tab.offsetLeft - (ptabs.clientWidth - tab.offsetWidth) / 2; // centra la pestaña activa
+      }
+    }
+
+    function goProject(i, startImage) {
+      if (!projects.length) return;
+      pi = ((i % projects.length) + projects.length) % projects.length;
+      renderProject(startImage);
+    }
+
+    // arrastre/swipe dentro de la galería
+    let gd = false, gx = 0, gm = false;
+    const gvp = modal.querySelector(".ms-modal-gallery-viewport");
+    if (gvp) {
+      gvp.addEventListener("pointerdown", (e) => { gd = true; gm = false; gx = e.clientX; try { gvp.setPointerCapture(e.pointerId); } catch (_) { } });
+      gvp.addEventListener("pointermove", (e) => { if (gd && Math.abs(e.clientX - gx) > 8) gm = true; });
+      gvp.addEventListener("pointerup", (e) => {
+        if (!gd) return; gd = false;
+        const dx = e.clientX - gx;
+        if (dx <= -50) imgNext();
+        else if (dx >= 50) imgPrev();
+      });
+      gvp.addEventListener("pointercancel", () => { gd = false; });
+    }
+
+    // ---- Abrir / cerrar ----
+    function openModal(card) {
+      // Carga los proyectos de la tarjeta y muestra el primero.
+      projects = readProjects(card);
+      pi = 0;
+      buildProjectTabs();
+      renderProject("first");
+
+      lastFocus = document.activeElement;
+      modal.removeAttribute("hidden");
+      modal.setAttribute("aria-hidden", "false");
+      requestAnimationFrame(() => modal.classList.add("is-open"));
+      document.body.style.overflow = "hidden";
+      document.body.classList.add("ms-modal-open");
+      // Integra el botón/gesto "Atrás" (móvil): al abrir, agrega una entrada al historial.
+      if (!historyPushed) {
+        try { history.pushState({ msModal: true }, ""); historyPushed = true; } catch (_) { }
+      }
+      if (window.MSSolutionsCarousel) window.MSSolutionsCarousel.pause();
+
+      const x = modal.querySelector(".ms-modal-x");
+      if (x) x.focus();
+    }
+
+    // Cierre visual real del modal.
+    function doClose() {
+      if (!modal.classList.contains("is-open")) return;
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      document.body.classList.remove("ms-modal-open");
+      historyPushed = false;
+      if (window.MSSolutionsCarousel) window.MSSolutionsCarousel.resume();
+
+      const hide = () => { if (!modal.classList.contains("is-open")) modal.setAttribute("hidden", ""); };
+      const onEnd = () => { hide(); panel.removeEventListener("transitionend", onEnd); };
+      panel.addEventListener("transitionend", onEnd);
+      setTimeout(hide, 360); // respaldo
+
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    // Cierre solicitado por el usuario (X, fondo, Esc): retrocede en el historial
+    // para que la entrada que agregamos al abrir se elimine y "Atrás" quede consistente.
+    function closeModal() {
+      if (historyPushed) history.back();  // dispara popstate -> doClose
+      else doClose();
+    }
+
+    // Botón/gesto "Atrás" del navegador o de Android.
+    window.addEventListener("popstate", () => {
+      if (modal.classList.contains("is-open")) doClose();
     });
 
-    const multi = gN > 1;
-    gPrev.style.display = multi ? "" : "none";
-    gNext.style.display = multi ? "" : "none";
-    gDots.style.display = multi ? "" : "none";
-    gLayout();
-  }
-  function gLayout() {
-    gTrack.style.transform = "translateX(" + (-gi * 100) + "%)";
-    Array.from(gDots.children).forEach((d, i) => d.classList.toggle("is-active", i === gi));
-    if (gCounter) gCounter.textContent = (gi + 1) + " / " + gN;
-  }
-  function gGo(i) { if (!gN) return; gi = ((i % gN) + gN) % gN; gLayout(); }
+    closers.forEach((c) => c.addEventListener("click", closeModal));
 
-  // Avanzar/retroceder imágenes; al pasar el límite, cambia de proyecto (si hay varios).
-  function imgNext() {
-    if (gN && gi < gN - 1) gGo(gi + 1);
-    else if (projects.length > 1) goProject(pi + 1, "first");
-    else gGo(gi + 1);
-  }
-  function imgPrev() {
-    if (gi > 0) gGo(gi - 1);
-    else if (projects.length > 1) goProject(pi - 1, "last");
-    else gGo(gi - 1);
-  }
-  if (gPrev) gPrev.addEventListener("click", imgPrev);
-  if (gNext) gNext.addEventListener("click", imgNext);
-
-  // ---- Proyectos (varios por tarjeta) ----
-  function readProjects(card) {
-    category = card.dataset.category || ((card.querySelector(".ms-carousel-name") || {}).textContent || "");
-    const tpl = card.querySelector("template.ms-projects") || card.querySelector(".ms-projects");
-    let list = [];
-    if (tpl) {
-      const root = tpl.content ? tpl.content : tpl;
-      list = Array.from(root.querySelectorAll(".ms-project")).map((n) => ({
-        title:  n.dataset.title  || "",
-        client: n.dataset.client || "",
-        date:   n.dataset.date   || "",
-        url:    n.dataset.url    || "#",
-        desc:   n.dataset.desc   || "",
-        images: (n.dataset.images || "").split(",").map((s) => s.trim()).filter(Boolean)
-      }));
-    }
-    if (!list.length) {
-      // compatibilidad: un proyecto desde data-* planos de la tarjeta
-      const d = card.dataset;
-      const imgs = (d.gallery || "").split(",").map((s) => s.trim()).filter(Boolean);
-      list = [{ title: d.title || "", client: d.client || "", date: d.date || "", url: d.url || "#", desc: d.desc || "", images: imgs }];
-    }
-    // si un proyecto no trae imágenes, usa la portada de la tarjeta como respaldo
-    const coverEl = card.querySelector(".ms-carousel-img");
-    const cover = coverEl ? coverEl.getAttribute("src") : "";
-    list.forEach((p) => { if (!p.images.length && cover) p.images = [cover]; });
-    return list;
-  }
-
-  function buildProjectTabs() {
-    if (!ptabs) return;
-    ptabs.innerHTML = "";
-    projects.forEach((p, idx) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "ms-modal-ptab";
-      b.setAttribute("role", "tab");
-      const label = p.title || ("Proyecto " + (idx + 1));
-      b.title = label;
-      b.textContent = label;
-      b.addEventListener("click", () => { if (idx !== pi) goProject(idx, "first"); });
-      ptabs.appendChild(b);
+    document.addEventListener("keydown", (e) => {
+      if (!modal.classList.contains("is-open")) return;
+      if (e.key === "Escape") closeModal();
+      else if (e.key === "ArrowLeft") imgPrev();
+      else if (e.key === "ArrowRight") imgNext();
     });
-    if (projBar) projBar.hidden = projects.length < 2; // barra visible solo con 2+ proyectos
-  }
 
-  function renderProject(startImage) {
-    const p = projects[pi] || {};
-    elCat.textContent    = category || "";
-    elClient.textContent = p.client || "";
-    elDate.textContent   = p.date || "";
-    elTitle.textContent  = p.title || "";
-    elDesc.textContent   = p.desc || "";
-
-    const url = (p.url && p.url !== "#") ? p.url : "";
-    if (url) {
-      elUrl.textContent = url; elUrl.href = url;
-      cta.href = url; cta.hidden = false; urlRow.hidden = false;
-    } else {
-      cta.hidden = true; urlRow.hidden = true; elUrl.removeAttribute("href"); elUrl.textContent = "";
-    }
-
-    buildGallery(p.images || []);              // reinicia gi=0 y gN
-    if (startImage === "last" && gN) gGo(gN - 1);
-
-    if (ptabs) {
-      Array.from(ptabs.children).forEach((t, idx) => t.classList.toggle("is-active", idx === pi));
-      const tab = ptabs.children[pi];
-      if (tab) ptabs.scrollLeft = tab.offsetLeft - (ptabs.clientWidth - tab.offsetWidth) / 2; // centra la pestaña activa
-    }
-  }
-
-  function goProject(i, startImage) {
-    if (!projects.length) return;
-    pi = ((i % projects.length) + projects.length) % projects.length;
-    renderProject(startImage);
-  }
-
-  // arrastre/swipe dentro de la galería
-  let gd = false, gx = 0, gm = false;
-  const gvp = modal.querySelector(".ms-modal-gallery-viewport");
-  if (gvp) {
-    gvp.addEventListener("pointerdown", (e) => { gd = true; gm = false; gx = e.clientX; try { gvp.setPointerCapture(e.pointerId); } catch (_) {} });
-    gvp.addEventListener("pointermove", (e) => { if (gd && Math.abs(e.clientX - gx) > 8) gm = true; });
-    gvp.addEventListener("pointerup", (e) => {
-      if (!gd) return; gd = false;
-      const dx = e.clientX - gx;
-      if (dx <= -50) imgNext();
-      else if (dx >= 50) imgPrev();
-    });
-    gvp.addEventListener("pointercancel", () => { gd = false; });
-  }
-
-  // ---- Abrir / cerrar ----
-  function openModal(card) {
-    // Carga los proyectos de la tarjeta y muestra el primero.
-    projects = readProjects(card);
-    pi = 0;
-    buildProjectTabs();
-    renderProject("first");
-
-    lastFocus = document.activeElement;
-    modal.removeAttribute("hidden");
-    modal.setAttribute("aria-hidden", "false");
-    requestAnimationFrame(() => modal.classList.add("is-open"));
-    document.body.style.overflow = "hidden";
-    document.body.classList.add("ms-modal-open");
-    // Integra el botón/gesto "Atrás" (móvil): al abrir, agrega una entrada al historial.
-    if (!historyPushed) {
-      try { history.pushState({ msModal: true }, ""); historyPushed = true; } catch (_) {}
-    }
-    if (window.MSSolutionsCarousel) window.MSSolutionsCarousel.pause();
-
-    const x = modal.querySelector(".ms-modal-x");
-    if (x) x.focus();
-  }
-
-  // Cierre visual real del modal.
-  function doClose() {
-    if (!modal.classList.contains("is-open")) return;
-    modal.classList.remove("is-open");
-    modal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-    document.body.classList.remove("ms-modal-open");
-    historyPushed = false;
-    if (window.MSSolutionsCarousel) window.MSSolutionsCarousel.resume();
-
-    const hide = () => { if (!modal.classList.contains("is-open")) modal.setAttribute("hidden", ""); };
-    const onEnd = () => { hide(); panel.removeEventListener("transitionend", onEnd); };
-    panel.addEventListener("transitionend", onEnd);
-    setTimeout(hide, 360); // respaldo
-
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
-  }
-
-  // Cierre solicitado por el usuario (X, fondo, Esc): retrocede en el historial
-  // para que la entrada que agregamos al abrir se elimine y "Atrás" quede consistente.
-  function closeModal() {
-    if (historyPushed) history.back();  // dispara popstate -> doClose
-    else doClose();
-  }
-
-  // Botón/gesto "Atrás" del navegador o de Android.
-  window.addEventListener("popstate", () => {
-    if (modal.classList.contains("is-open")) doClose();
-  });
-
-  closers.forEach((c) => c.addEventListener("click", closeModal));
-
-  document.addEventListener("keydown", (e) => {
-    if (!modal.classList.contains("is-open")) return;
-    if (e.key === "Escape") closeModal();
-    else if (e.key === "ArrowLeft") imgPrev();
-    else if (e.key === "ArrowRight") imgNext();
-  });
-
-  // API pública para el carrusel
-  window.MSProjectModal = { open: openModal, close: closeModal };
+    // API pública para el carrusel
+    window.MSProjectModal = { open: openModal, close: closeModal };
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initProjectModal);
